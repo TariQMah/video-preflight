@@ -24,31 +24,31 @@ const good = (over: Partial<VideoInfo> = {}): VideoInfo => ({
 const rules = (info: VideoInfo, id: string) => checkPlatform(info, platforms[id]!).map((f) => `${f.rule}:${f.severity}`);
 
 describe("a well-made vertical video", () => {
-  it("passes every platform with no findings", () => {
-    expect(checkVideo(good())).toEqual([]);
+  it("passes every platform except the Instagram feed, which crops 9:16 to 4:5", () => {
+    expect(checkVideo(good()).map((f) => `${f.platform}:${f.rule}`)).toEqual(["instagram-feed:aspect-ratio"]);
   });
 });
 
 describe("duration", () => {
   it("is an error on Shorts over 3 minutes, from YouTube's own docs", () => {
-    const [f] = checkPlatform(good({ durationSec: 181 }), platforms.shorts!);
+    const [f] = checkPlatform(good({ durationSec: 181 }), platforms["youtube-shorts"]!);
     expect(f).toMatchObject({ rule: "duration", severity: "error" });
     expect(f!.message).toContain("won't be classified as a Short");
     expect(f!.source).toContain("support.google.com");
   });
 
   it("allows exactly 3 minutes on Shorts", () => {
-    expect(rules(good({ durationSec: 180 }), "shorts")).toEqual([]);
+    expect(rules(good({ durationSec: 180 }), "youtube-shorts")).toEqual([]);
   });
 
   it("warns, rather than fails, on Reels between 3 and 20 minutes, and says the limit is reported", () => {
-    const [f] = checkPlatform(good({ durationSec: 240 }), platforms.reels!);
+    const [f] = checkPlatform(good({ durationSec: 240 }), platforms["instagram-reels"]!);
     expect(f).toMatchObject({ rule: "duration", severity: "warn" });
     expect(f!.message).toContain("reported");
   });
 
   it("reports only the strictest limit a long video breaks", () => {
-    expect(rules(good({ durationSec: 1300 }), "reels")).toEqual(["duration:error"]);
+    expect(rules(good({ durationSec: 1300 }), "instagram-reels")).toEqual(["duration:error"]);
   });
 
   it("is an error on LinkedIn under 3 seconds", () => {
@@ -58,8 +58,8 @@ describe("duration", () => {
 
 describe("aspect ratio", () => {
   it("rejects landscape for Shorts but accepts square", () => {
-    expect(rules(good({ width: 1920, height: 1080 }), "shorts")).toEqual(["aspect-ratio:error"]);
-    expect(rules(good({ width: 1080, height: 1080 }), "shorts")).toEqual([]);
+    expect(rules(good({ width: 1920, height: 1080 }), "youtube-shorts")).toEqual(["aspect-ratio:error"]);
+    expect(rules(good({ width: 1080, height: 1080 }), "youtube-shorts")).toEqual([]);
   });
 
   it("only warns about non-9:16 on TikTok", () => {
@@ -120,12 +120,58 @@ describe("common checks", () => {
 
 describe("checkVideo", () => {
   it("checks only the platforms asked for", () => {
-    const fs = checkVideo(good({ width: 1920, height: 1080 }), ["shorts"]);
-    expect(fs.map((f) => f.platform)).toEqual(["shorts"]);
+    const fs = checkVideo(good({ width: 1920, height: 1080 }), ["youtube-shorts"]);
+    expect(fs.map((f) => f.platform)).toEqual(["youtube-shorts"]);
   });
 
   it("names the known platforms when given an unknown one", () => {
-    expect(() => checkVideo(good(), ["myspace"])).toThrow(/Unknown platform: myspace. Known: tiktok/);
+    expect(() => checkVideo(good(), ["myspace"])).toThrow(/Unknown platform: myspace. Known: tiktok.*Groups: short-form/);
+  });
+});
+
+describe("more platforms", () => {
+  it("passes a standard 16:9 upload on YouTube long-form, and only warns past 15 minutes", () => {
+    expect(rules(good({ width: 1920, height: 1080, durationSec: 600 }), "youtube")).toEqual([]);
+    expect(rules(good({ width: 1920, height: 1080, durationSec: 20 * 60 }), "youtube")).toEqual(["duration:warn"]);
+    expect(rules(good({ durationSec: 13 * 3600 }), "youtube")).toEqual(["duration:error"]);
+  });
+
+  it("accepts 4:5 and 1:1 in the Instagram feed but warns about 9:16 (cropped)", () => {
+    expect(rules(good({ width: 1080, height: 1350 }), "instagram-feed")).toEqual([]);
+    expect(rules(good({ width: 1080, height: 1080 }), "instagram-feed")).toEqual([]);
+    expect(rules(good(), "instagram-feed")).toEqual(["aspect-ratio:warn"]);
+  });
+
+  it("warns about Stories over 60 s, and Facebook Reels over the API's 90 s", () => {
+    expect(rules(good({ durationSec: 75 }), "instagram-stories")).toEqual(["duration:warn"]);
+    expect(rules(good({ durationSec: 120 }), "facebook-reels")).toEqual(["duration:warn"]);
+  });
+
+  it("only ever warns on Xiaohongshu, whose limits aren't published, and accepts 3:4", () => {
+    expect(rules(good({ width: 1080, height: 1440 }), "xiaohongshu")).toEqual([]);
+    const sev = checkPlatform(good({ width: 854, height: 480, durationSec: 3600, sizeBytes: 3 * 1024 * MB }), platforms.xiaohongshu!).map((f) => f.severity);
+    expect(sev.length).toBeGreaterThan(2);
+    expect(new Set(sev)).toEqual(new Set(["warn"]));
+  });
+
+  it("warns on X past 140 s or 512 MB (accounts without Premium)", () => {
+    expect(rules(good({ durationSec: 150, sizeBytes: 600 * MB }), "x")).toEqual(["duration:warn", "file-size:warn"]);
+  });
+
+  it("fails a video Pin under 4 seconds, from Pinterest's own docs", () => {
+    expect(rules(good({ durationSec: 3 }), "pinterest")).toEqual(["duration:error"]);
+  });
+});
+
+describe("platform groups", () => {
+  it("expands a group, drops duplicates and keeps order", () => {
+    const fs = checkVideo(good({ width: 1920, height: 1080 }), ["instagram", "instagram-feed"]);
+    expect([...new Set(fs.map((f) => f.platform))]).toEqual(["instagram-reels", "instagram-stories"]);
+  });
+
+  it("covers the vertical platforms in short-form", () => {
+    const platformsHit = new Set(checkVideo(good({ width: 1920, height: 1080 }), ["short-form"]).map((f) => f.platform));
+    expect(platformsHit).toEqual(new Set(["tiktok", "instagram-reels", "youtube-shorts", "facebook-reels", "snapchat-spotlight", "xiaohongshu"]));
   });
 });
 
@@ -156,8 +202,8 @@ describe("platform data", () => {
     );
     expect(reportedErrors).toEqual([
       "tiktok:over TikTok's longest upload limit (60 minutes)",
-      "reels:over the 20-minute Reels limit",
-      "reels:over the 4 GB upload limit",
+      "instagram-reels:over the 20-minute Reels limit",
+      "instagram-reels:over the 4 GB upload limit",
     ]);
   });
 });

@@ -13,6 +13,10 @@ All limits live in [src/platforms.ts](src/platforms.ts). Each one has:
 
 When you change a limit, update the platform's `checkedAt` date and add or adjust a test in `test/check.test.ts`.
 
+## Add a platform
+
+Add an entry to `platforms` in [src/platforms.ts](src/platforms.ts) and, if it fits, to a group in `platformGroups`. Every limit needs a source link. If you can only find third-party guides, use `reported(...)` so it stays a warning. Douyin, WeChat Channels (视频号), Bilibili and Kuaishou are especially wanted, and a link to the platform's own creator help (in Chinese is fine) is the most useful thing you can add.
+
 ## Add a check
 
 Checks that depend on the platform go in `checkPlatform`, and checks that apply to every platform go in `checkCommon` (both in [src/check.ts](src/check.ts)). Both are pure functions of `VideoInfo`, so they can be tested without video files.

@@ -5,12 +5,12 @@ import type { Finding, VideoInfo } from "./types.js";
 
 export { checkCommon, checkPlatform, checkVideo, LOUDNESS_TARGET_LUFS, ratioLabel } from "./check.js";
 export { measureLoudness, parseEbur128, type Loudness } from "./loudness.js";
-export { platformIds, platforms } from "./platforms.js";
+export { platformGroups, platformIds, platforms, resolvePlatforms } from "./platforms.js";
 export { fromProbeJson, parseRate, probe, type ToolPaths } from "./probe.js";
 export type { Confidence, Finding, Limit, PlatformSpec, Severity, VideoInfo } from "./types.js";
 
 export interface PreflightOptions {
-  /** Platform ids to check; all of them by default. */
+  /** Platform ids or group names to check; all platforms by default. */
   platforms?: string[];
   /** Measure loudness (decodes the whole audio track). Default true. */
   loudness?: boolean;

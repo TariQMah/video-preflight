@@ -1,4 +1,4 @@
-import { platforms } from "./platforms.js";
+import { platforms, resolvePlatforms } from "./platforms.js";
 import type { Finding, Limit, PlatformSpec, VideoInfo } from "./types.js";
 
 /** Loudness most platforms normalize to. Quieter videos are not turned up, so they sound quiet next to others. */
@@ -28,7 +28,7 @@ export function ratioLabel(w: number, h: number): string {
 }
 
 function finding(p: PlatformSpec, rule: string, limit: Limit<unknown>, message: string): Finding {
-  const tag = limit.confidence === "reported" ? " (reported, not from the platform's own docs)" : "";
+  const tag = limit.confidence === "reported" ? " (reported)" : "";
   return { platform: p.id, rule, severity: limit.severity, message: `${message}: ${limit.why}${tag}`, source: limit.source };
 }
 
@@ -100,9 +100,8 @@ export function checkCommon(info: VideoInfo): Finding[] {
   return out;
 }
 
-/** Checks one video against the given platforms (all of them by default). */
-export function checkVideo(info: VideoInfo, platformIds: string[] = Object.keys(platforms)): Finding[] {
-  const unknown = platformIds.filter((id) => !platforms[id]);
-  if (unknown.length) throw new Error(`Unknown platform: ${unknown.join(", ")}. Known: ${Object.keys(platforms).join(", ")}`);
-  return [...platformIds.flatMap((id) => checkPlatform(info, platforms[id]!)), ...checkCommon(info)];
+/** Checks one video against the given platforms or groups (all platforms by default). */
+export function checkVideo(info: VideoInfo, platformNames: string[] = Object.keys(platforms)): Finding[] {
+  const ids = resolvePlatforms(platformNames);
+  return [...ids.flatMap((id) => checkPlatform(info, platforms[id]!)), ...checkCommon(info)];
 }

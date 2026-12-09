@@ -3,16 +3,18 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { ratioLabel } from "./check.js";
 import { preflight, type PreflightResult } from "./index.js";
-import { platformIds, platforms } from "./platforms.js";
+import { platformGroups, platformIds, platforms, resolvePlatforms } from "./platforms.js";
 import type { Finding } from "./types.js";
 
 const USAGE = `Usage: video-preflight check <video...> [options]
        video-preflight platforms
 
-Checks videos against TikTok, Instagram Reels, YouTube Shorts and LinkedIn limits before you post.
+Checks videos against social platform limits (TikTok, Instagram, Facebook, YouTube, LinkedIn, X, Xiaohongshu,
+Pinterest, Snapchat, Threads) before you post.
 
 Options:
-  --for <ids>       Platforms to check, comma-separated (default: all). Known: ${platformIds.join(", ")}
+  --for <ids>       Platforms or groups to check, comma-separated (default: all).
+                    Groups: ${Object.keys(platformGroups).join(", ")}. List platforms with: video-preflight platforms
   --json            Print results as JSON
   --no-loudness     Skip the loudness measurement (faster on long videos)
   --strict          Exit with code 1 on warnings too, not only errors
@@ -81,7 +83,9 @@ async function main(argv: string[]): Promise<number> {
   if (o.help || !cmd) return console.log(USAGE), cmd || o.help ? 0 : 2;
 
   if (cmd === "platforms") {
-    for (const p of Object.values(platforms)) console.log(`${p.id.padEnd(10)} ${p.name.padEnd(24)} recommended ${p.recommended.label}, checked ${p.checkedAt}`);
+    for (const p of Object.values(platforms)) console.log(`${p.id.padEnd(19)} ${p.name.padEnd(24)} ${p.recommended.label}`);
+    console.log("\nGroups:");
+    for (const [g, ids] of Object.entries(platformGroups)) console.log(`${g.padEnd(19)} ${ids.join(", ")}`);
     return 0;
   }
   if (cmd !== "check") {
@@ -93,10 +97,11 @@ async function main(argv: string[]): Promise<number> {
     return 2;
   }
 
-  const ids = o.for ? o.for.split(",").map((s) => s.trim()).filter(Boolean) : platformIds;
-  const unknown = ids.filter((id) => !platforms[id]);
-  if (unknown.length) {
-    console.error(`Unknown platform: ${unknown.join(", ")}. Known: ${platformIds.join(", ")}`);
+  let ids: string[];
+  try {
+    ids = o.for ? resolvePlatforms(o.for.split(",")) : platformIds;
+  } catch (err) {
+    console.error((err as Error).message);
     return 2;
   }
 
