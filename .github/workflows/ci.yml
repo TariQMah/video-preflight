@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: CLI smoke test
+        run: |
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=2 -f lavfi -i sine=duration=2 -af volume=7dB -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest clip.mp4
+          node dist/cli.js check clip.mp4

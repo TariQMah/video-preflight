@@ -1,0 +1,60 @@
+{
+  "name": "video-preflight",
+  "version": "0.1.0",
+  "description": "Check a video against TikTok, Instagram Reels, YouTube Shorts and LinkedIn limits before you post: length, size, aspect ratio, resolution, codecs and loudness.",
+  "keywords": [
+    "video",
+    "tiktok",
+    "instagram-reels",
+    "youtube-shorts",
+    "linkedin",
+    "ffmpeg",
+    "ffprobe",
+    "loudness",
+    "lufs",
+    "social-media",
+    "preflight",
+    "ai-video"
+  ],
+  "license": "MIT",
+  "author": "sarahyeoh14",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sarahyeoh14/video-preflight.git"
+  },
+  "homepage": "https://github.com/sarahyeoh14/video-preflight#readme",
+  "bugs": "https://github.com/sarahyeoh14/video-preflight/issues",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "video-preflight": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.16"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}

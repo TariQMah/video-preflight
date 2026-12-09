@@ -1,0 +1,25 @@
+name: Platform limit is wrong or missing
+description: A platform changed a limit, or one is missing
+labels: [platform-limits, good first issue]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: e.g. Instagram Reels
+    validations:
+      required: true
+  - type: textarea
+    id: limit
+    attributes:
+      label: What the limit is now
+      placeholder: e.g. Reels can be up to 20 minutes long
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: The platform's own help or developer docs if possible
+    validations:
+      required: true
