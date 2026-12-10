@@ -19,6 +19,8 @@ const SRC = {
   pinterest: "https://help.pinterest.com/en/article/review-pin-specs",
   metaAdsInstagram: "https://developers.facebook.com/documentation/ads-commerce/instagram/ads-api/reference/media-requirements",
   tiktok: "https://www.vidulk.com/video-specs/tiktok",
+    douyin: "https://a.newrank.cn/trade/news/7813",
+    douyinUpload: "https://open.douyin.com/platform/resource/docs/openapi/video-management/douyin/create/upload/",
   instagram: "https://sproutsocial.com/insights/social-media-video-specs-guide/",
   facebookReels: "https://www.vidulk.com/video-specs/facebook-reels",
   xiaohongshu: "https://allplatforms.io/blog/rednote-content-specs-2026/",
@@ -52,10 +54,23 @@ export const platforms: Record<string, PlatformSpec> = {
     resolution: reported({ minShort: 720 }, "below 720p looks soft in the feed", SRC.tiktok),
   },
 
-  "instagram-reels": {
+    douyin: {
+        id: "douyin",
+        name: "Douyin (抖音)",
+          checkedAt: "2026-12-10",
+          recommended: { width: 1080, height: 1920, label: "1080×1920 (9:16)" },
+          // Douyin's own upload docs cap videos at 15 minutes; the in-app file-size cap is disputed, so only warn on size.
+          durationSec: { max: [official(15 * 60, "over Douyin's 15-minute limit", SRC.douyinUpload)] },
+          fileSizeBytes: { max: reported(500 * MB, "guides disagree on the limit (500 MB to 4 GB); under 500 MB uploads most reliably", SRC.douyin) },
+          aspect: official(VERTICAL, "Douyin recommends vertical video; anything other than 9:16 shows with black bars", SRC.douyinUpload, "warn"),
+          resolution: official({ minShort: 720 }, "below Douyin's recommended 720p minimum", SRC.douyinUpload, "warn"),
+    },
+  
+    "instagram-reels": {
     id: "instagram-reels",
     name: "Instagram Reels",
     checkedAt: CHECKED,
+
     recommended: { width: 1080, height: 1920, label: "1080×1920 (9:16)" },
     durationSec: {
       max: [
@@ -204,7 +219,7 @@ export const platformIds = Object.keys(platforms);
 
 /** Names that stand for several platforms, usable anywhere a platform id is. */
 export const platformGroups: Record<string, string[]> = {
-  "short-form": ["tiktok", "instagram-reels", "youtube-shorts", "facebook-reels", "snapchat-spotlight", "xiaohongshu"],
+  "short-form": ["tiktok", "douyin", "instagram-reels", "youtube-shorts", "facebook-reels", "snapchat-spotlight", "xiaohongshu"],
   meta: ["instagram-reels", "instagram-feed", "instagram-stories", "facebook-reels", "threads"],
   instagram: ["instagram-reels", "instagram-feed", "instagram-stories"],
 };
