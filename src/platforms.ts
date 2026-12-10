@@ -70,7 +70,6 @@ export const platforms: Record<string, PlatformSpec> = {
     id: "instagram-reels",
     name: "Instagram Reels",
     checkedAt: CHECKED,
-
     recommended: { width: 1080, height: 1920, label: "1080×1920 (9:16)" },
     durationSec: {
       max: [
