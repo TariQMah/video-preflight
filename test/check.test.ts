@@ -153,6 +153,13 @@ describe("more platforms", () => {
     expect(sev.length).toBeGreaterThan(2);
     expect(new Set(sev)).toEqual(new Set(["warn"]));
   });
+  
+    it("errors on Douyin over 15 minutes, and warns on the rest", () => {
+          expect(rules(good(), "douyin")).toEqual([]);
+          const sev = checkPlatform(good({ width: 1920, height: 1080, durationSec: 3600, sizeBytes: 5 * 1024 * MB }), platforms.douyin!).map((f) => f.severity);
+          expect(sev.length).toBeGreaterThan(2);
+          expect(new Set(sev)).toEqual(new Set(["warn", "error"]));
+    });
 
   it("warns on X past 140 s or 512 MB (accounts without Premium)", () => {
     expect(rules(good({ durationSec: 150, sizeBytes: 600 * MB }), "x")).toEqual(["duration:warn", "file-size:warn"]);
@@ -171,7 +178,7 @@ describe("platform groups", () => {
 
   it("covers the vertical platforms in short-form", () => {
     const platformsHit = new Set(checkVideo(good({ width: 1920, height: 1080 }), ["short-form"]).map((f) => f.platform));
-    expect(platformsHit).toEqual(new Set(["tiktok", "instagram-reels", "youtube-shorts", "facebook-reels", "snapchat-spotlight", "xiaohongshu"]));
+    expect(platformsHit).toEqual(new Set(["tiktok", "douyin", "instagram-reels", "youtube-shorts", "facebook-reels", "snapchat-spotlight", "xiaohongshu"]));
   });
 });
 
