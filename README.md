@@ -1,6 +1,6 @@
 # video-preflight
 
-Check a video against social platform limits before you post it: **TikTok, Instagram (Reels, Feed, Stories), Facebook Reels, YouTube (Shorts and long-form), LinkedIn, X, Xiaohongshu (RED), Pinterest, Snapchat Spotlight and Threads.**
+Check a video against social platform limits before you post it: **TikTok, Douyin (抖音), Instagram (Reels, Feed, Stories), Facebook Reels, YouTube (Shorts and long-form), LinkedIn, X, Xiaohongshu (RED), Pinterest, Snapchat Spotlight and Threads.**
 
 ```
 $ npx video-preflight check launch.mp4 --for short-form,youtube,linkedin
@@ -8,6 +8,7 @@ $ npx video-preflight check launch.mp4 --for short-form,youtube,linkedin
 launch.mp4
   1920×1080 (16:9) · 200s · 30 fps · h264/aac · -36.8 LUFS
   ⚠ TikTok                   aspect ratio 16:9: anything other than 9:16 shows with black bars (reported)
+⚠ Douyin (抖音)            aspect ratio 16:9: Douyin recommends vertical video; anything other than 9:16 shows with black bars
   ⚠ Instagram Reels          duration 3m 20s, max 3m: Reels over 3 minutes aren't recommended to new audiences (reported)
   ⚠ Instagram Reels          aspect ratio 16:9: anything other than 9:16 is cropped or letterboxed in the Reels tab (reported)
   ✗ YouTube Shorts           duration 3m 20s, max 3m: over 3 minutes, so it won't be classified as a Short
@@ -29,6 +30,7 @@ It's built for pipelines that make a lot of video (AI generation, batch exports,
 | id | Platform | Errors from official docs | Warnings (reported or advice) |
 |---|---|---|---|
 | `tiktok` | TikTok | | length, 9:16, 720p |
+| `douyin` | Douyin (抖音) | 15 min | 500 MB, 9:16, 720p |
 | `instagram-reels` | Instagram Reels | | 3 min reach, 20 min, 4 GB, 9:16 |
 | `instagram-feed` | Instagram Feed | | 1.91:1 to 4:5, 3 s, 4 GB |
 | `instagram-stories` | Instagram Stories | | 60 s split, 9:16 |
@@ -42,9 +44,9 @@ It's built for pipelines that make a lot of video (AI generation, batch exports,
 | `snapchat-spotlight` | Snapchat Spotlight | | 5 s to 3 min, 9:16 |
 | `threads` | Threads | | 5 min |
 
-Groups: `short-form` (TikTok, Reels, Shorts, Facebook Reels, Spotlight, Xiaohongshu), `meta` (Instagram, Facebook Reels, Threads) and `instagram`.
+Groups: `short-form` (TikTok, Reels, Shorts, Facebook Reels, Spotlight, Xiaohongshu, Douyin), `meta` (Instagram, Facebook Reels, Threads) and `instagram`.
 
-Douyin, WeChat Channels (视频号), Bilibili, Kuaishou and others are wanted, but they need a source for their limits. See [CONTRIBUTING.md](CONTRIBUTING.md).
+WeChat Channels (视频号), Bilibili, Kuaishou and others are wanted, but they need a source for their limits. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it checks
 
